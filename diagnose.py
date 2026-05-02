@@ -1,4 +1,5 @@
 import json
+import os
 import uuid
 from openai import OpenAI
 from build_kb import get_knowledge_base
@@ -13,7 +14,14 @@ _kb = None
 def get_client():
     global _client
     if _client is None:
-        _client = OpenAI()
+        base_url = (
+            os.getenv("DASHSCOPE_BASE_URL")
+            or os.getenv("OPENAI_BASE_URL")
+            or os.getenv("OPENAI_API_BASE")
+            or "https://dashscope.aliyuncs.com/compatible-mode/v1"
+        )
+        api_key = os.getenv("DASHSCOPE_API_KEY") or os.getenv("OPENAI_API_KEY")
+        _client = OpenAI(api_key=api_key, base_url=base_url)
     return _client
 
 
@@ -34,9 +42,9 @@ def diagnose(request: DiagnoseRequest):
     if error:
         return None, error
 
-    # Step 2: GPT-4o Vision 视觉理解
+    # Step 2: 通义千问（Qwen）视觉理解
     vision_resp = get_client().chat.completions.create(
-        model="gpt-4o",
+        model=os.getenv("QWEN_VISION_MODEL", "qwen-vl-max"),
         messages=[{
             "role": "user",
             "content": [
@@ -68,19 +76,29 @@ def diagnose(request: DiagnoseRequest):
             f"成功率：{case['success_rate']*100:.0f}%\n"
         )
 
-    # Step 4: GPT-4o 报告生成
-    diag_resp = get_client().chat.completions.create(
-        model="gpt-4o",
-        messages=[{"role": "user", "content": DIAGNOSIS_PROMPT.format(
-            vision_description=vision_desc,
-            retrieved_cases=cases_text,
-            printer_model=request.printer_model,
-            material=request.material
-        )}],
-        max_tokens=800,
-        response_format={"type": "json_object"}
-    )
-    raw = json.loads(diag_resp.choices[0].message.content)
+    # Step 4: 通义千问（Qwen）报告生成
+    messages = [{"role": "user", "content": DIAGNOSIS_PROMPT.format(
+        vision_description=vision_desc,
+        retrieved_cases=cases_text,
+        printer_model=request.printer_model,
+        material=request.material
+    )}]
+    try:
+        diag_resp = get_client().chat.completions.create(
+            model=os.getenv("QWEN_CHAT_MODEL", "qwen-max"),
+            messages=messages,
+            max_tokens=800,
+            response_format={"type": "json_object"}
+        )
+        diag_content = diag_resp.choices[0].message.content
+    except Exception:
+        diag_resp = get_client().chat.completions.create(
+            model=os.getenv("QWEN_CHAT_MODEL", "qwen-max"),
+            messages=messages,
+            max_tokens=800
+        )
+        diag_content = diag_resp.choices[0].message.content
+    raw = json.loads(diag_content)
 
     report = DiagnoseReport(
         diagnosis_id=str(uuid.uuid4()),

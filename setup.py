@@ -68,6 +68,14 @@ from langchain.schema import Document
 load_dotenv()
 DEFECTS_DIR = "data/defects"
 CHROMA_PATH = os.getenv("CHROMA_PATH", "./chroma_db")
+DASHSCOPE_BASE_URL = (
+    os.getenv("DASHSCOPE_BASE_URL")
+    or os.getenv("OPENAI_BASE_URL")
+    or os.getenv("OPENAI_API_BASE")
+    or "https://dashscope.aliyuncs.com/compatible-mode/v1"
+)
+DASHSCOPE_API_KEY = os.getenv("DASHSCOPE_API_KEY") or os.getenv("OPENAI_API_KEY")
+EMBEDDING_MODEL = os.getenv("QWEN_EMBEDDING_MODEL", "text-embedding-v2")
 
 
 def load_defect_cases() -> list:
@@ -101,7 +109,13 @@ def build_knowledge_base():
     if not docs:
         print("❌ 没有找到缺陷数据，请先在 data/defects/ 下放置 JSON 文件")
         return None
-    embeddings = OpenAIEmbeddings(model="text-embedding-3-small")
+    embeddings = OpenAIEmbeddings(
+        model=EMBEDDING_MODEL,
+        api_key=DASHSCOPE_API_KEY,
+        base_url=DASHSCOPE_BASE_URL,
+        check_embedding_ctx_length=False,
+        model_kwargs={"encoding_format": "float"},
+    )
     if Path(CHROMA_PATH).exists():
         shutil.rmtree(CHROMA_PATH)
     db = Chroma.from_documents(
@@ -114,7 +128,13 @@ def build_knowledge_base():
 
 
 def get_knowledge_base() -> Chroma:
-    embeddings = OpenAIEmbeddings(model="text-embedding-3-small")
+    embeddings = OpenAIEmbeddings(
+        model=EMBEDDING_MODEL,
+        api_key=DASHSCOPE_API_KEY,
+        base_url=DASHSCOPE_BASE_URL,
+        check_embedding_ctx_length=False,
+        model_kwargs={"encoding_format": "float"},
+    )
     return Chroma(
         persist_directory=CHROMA_PATH,
         embedding_function=embeddings
@@ -218,6 +238,7 @@ DIAGNOSIS_PROMPT = """你是3D打印质检专家系统。根据以下信息生�
 
 # ── diagnose.py ───────────────────────────────────────────
 files["src/inference/diagnose.py"] = '''import json
+import os
 import uuid
 from openai import OpenAI
 from src.knowledge.build_kb import get_knowledge_base
@@ -225,7 +246,17 @@ from src.inference.preprocess import preprocess_image
 from src.inference.prompts import VISION_PROMPT, DIAGNOSIS_PROMPT
 from src.knowledge.schema import DiagnoseRequest, DiagnoseReport, ParamSuggestion
 
-client = OpenAI()
+DASHSCOPE_BASE_URL = (
+    os.getenv("DASHSCOPE_BASE_URL")
+    or os.getenv("OPENAI_BASE_URL")
+    or os.getenv("OPENAI_API_BASE")
+    or "https://dashscope.aliyuncs.com/compatible-mode/v1"
+)
+DASHSCOPE_API_KEY = os.getenv("DASHSCOPE_API_KEY") or os.getenv("OPENAI_API_KEY")
+VISION_MODEL = os.getenv("QWEN_VISION_MODEL", "qwen-vl-max")
+CHAT_MODEL = os.getenv("QWEN_CHAT_MODEL", "qwen-max")
+
+client = OpenAI(api_key=DASHSCOPE_API_KEY, base_url=DASHSCOPE_BASE_URL)
 _kb = None
 
 
@@ -246,9 +277,9 @@ def diagnose(request: DiagnoseRequest):
     if error:
         return None, error
 
-    # Step 2: GPT-4o Vision 视觉理解
+    # Step 2: 通义千问（Qwen）视觉理解
     vision_resp = client.chat.completions.create(
-        model="gpt-4o",
+        model=VISION_MODEL,
         messages=[{
             "role": "user",
             "content": [
@@ -280,19 +311,29 @@ def diagnose(request: DiagnoseRequest):
             f"成功率：{case[\'success_rate\']*100:.0f}%\\n"
         )
 
-    # Step 4: GPT-4o 生成结构化诊断报告
-    diag_resp = client.chat.completions.create(
-        model="gpt-4o",
-        messages=[{"role": "user", "content": DIAGNOSIS_PROMPT.format(
-            vision_description=vision_desc,
-            retrieved_cases=cases_text,
-            printer_model=request.printer_model,
-            material=request.material
-        )}],
-        max_tokens=800,
-        response_format={"type": "json_object"}
-    )
-    raw = json.loads(diag_resp.choices[0].message.content)
+    # Step 4: 通义千问（Qwen）生成结构化诊断报告
+    messages = [{"role": "user", "content": DIAGNOSIS_PROMPT.format(
+        vision_description=vision_desc,
+        retrieved_cases=cases_text,
+        printer_model=request.printer_model,
+        material=request.material
+    )}]
+    try:
+        diag_resp = client.chat.completions.create(
+            model=CHAT_MODEL,
+            messages=messages,
+            max_tokens=800,
+            response_format={"type": "json_object"}
+        )
+        diag_content = diag_resp.choices[0].message.content
+    except Exception:
+        diag_resp = client.chat.completions.create(
+            model=CHAT_MODEL,
+            messages=messages,
+            max_tokens=800
+        )
+        diag_content = diag_resp.choices[0].message.content
+    raw = json.loads(diag_content)
 
     report = DiagnoseReport(
         diagnosis_id=str(uuid.uuid4()),
@@ -618,9 +659,9 @@ print-qa-ai/
 
 ## AI协同架构
 
-- GPT-4o Vision：图片 → 自然语言缺陷描述
-- OpenAI Embeddings + ChromaDB：语义检索 Top-3 相似案例  
-- GPT-4o (JSON模式)：综合生成结构化诊断报告
+- 通义千问 Qwen-VL：图片 → 自然语言缺陷描述
+- 通义千问 Embeddings + ChromaDB：语义检索 Top-3 相似案例  
+- 通义千问 Qwen（JSON输出）：综合生成结构化诊断报告
 '''
 
 # ── docs/architecture.md ─────────────────────────────────
@@ -631,11 +672,11 @@ files["docs/architecture.md"] = '''# 系统架构文档
 ```mermaid
 graph TD
     A[用户上传图片] --> B[图像预处理]
-    B --> C[GPT-4o Vision 视觉理解层]
-    C --> D[OpenAI Embeddings 向量化]
+    B --> C[通义千问 Qwen-VL 视觉理解层]
+    C --> D[通义千问 Embeddings 向量化]
     D --> E[ChromaDB 语义检索层]
     E --> F[Top-3相似案例]
-    F --> G[GPT-4o JSON模式 报告生成层]
+    F --> G[通义千问 Qwen JSON输出 报告生成层]
     G --> H[结构化诊断报告]
     H --> I[用户反馈闭环]
 ```
@@ -644,10 +685,10 @@ graph TD
 
 | 组件 | 类型 | 职责 |
 |------|------|------|
-| GPT-4o Vision | 视觉AI | 图片→自然语言缺陷描述 |
-| text-embedding-3-small | Embedding | 描述→1536维语义向量 |
+| 通义千问 Qwen-VL | 视觉AI | 图片→自然语言缺陷描述 |
+| text-embedding-v2 | Embedding | 描述→语义向量 |
 | ChromaDB | 向量数据库 | 余弦相似度检索Top-3 |
-| GPT-4o (JSON模式) | 生成式AI | 综合上下文→结构化报告 |
+| 通义千问 Qwen（JSON输出） | 生成式AI | 综合上下文→结构化报告 |
 | LangChain | AI编排框架 | 协调以上组件调用链路 |
 
 ## 置信度与不确定性机制

@@ -7,11 +7,11 @@
 ```mermaid
 graph TD
     A[用户上传图片] --> B[图像预处理]
-    B --> C[GPT-4o Vision\n视觉理解层]
-    C --> D[OpenAI Embeddings\n向量化]
+    B --> C[通义千问 Qwen-VL\n视觉理解层]
+    C --> D[通义千问 Embeddings\n向量化]
     D --> E[ChromaDB\n语义检索层]
     E --> F[Top-3相似案例]
-    F --> G[GPT-4o JSON模式\n报告生成层]
+    F --> G[通义千问 Qwen JSON输出\n报告生成层]
     G --> H[结构化诊断报告]
     H --> I[用户反馈]
     I --> J[SQLite闭环存储]
@@ -21,10 +21,10 @@ graph TD
 
 | 组件 | 类型 | 职责 |
 |------|------|------|
-| GPT-4o Vision | 视觉AI | 图片→自然语言缺陷描述（300-500字） |
-| text-embedding-3-small | Embedding模型 | 缺陷描述→1536维语义向量 |
+| 通义千问 Qwen-VL | 视觉AI | 图片→自然语言缺陷描述（300-500字） |
+| text-embedding-v2 | Embedding模型 | 缺陷描述→语义向量 |
 | ChromaDB | 向量数据库 | 余弦相似度检索Top-3案例 |
-| GPT-4o (JSON模式) | 生成式AI | 综合上下文→结构化诊断JSON |
+| 通义千问 Qwen（JSON输出） | 生成式AI | 综合上下文→结构化诊断JSON |
 | LangChain | AI编排框架 | 协调以上组件的调用链路 |
 
 ## 完整数据流
@@ -34,11 +34,11 @@ graph TD
     ↓
 preprocess.py（质量检查/对比度增强/白平衡/分辨率限制）
     ↓ 合格图片
-GPT-4o Vision → 自然语言缺陷描述
+通义千问 Qwen-VL → 自然语言缺陷描述
     ↓ 描述文本
 ChromaDB.similarity_search() → Top-3相似案例（含相似度分数）
     ↓ 视觉描述 + 案例 + 机型
-GPT-4o (response_format=json_object) → 结构化报告
+通义千问 Qwen（JSON输出） → 结构化报告
     ↓
 FastAPI返回DiagnoseReport + SQLite记录
     ↓
@@ -70,6 +70,6 @@ Streamlit展示 + 用户点击反馈按钮
 | 向量库 | ChromaDB | 本地部署，零运维，适合MVP |
 | 后端框架 | FastAPI | 异步、自动Swagger文档、类型安全 |
 | 前端框架 | Streamlit | 纯Python，快速演示 |
-| 视觉模型 | GPT-4o | 当前最强多模态理解 |
-| Embedding | text-embedding-3-small | 中文支持好，价格低 |
+| 视觉模型 | 通义千问 Qwen-VL | 视觉理解 |
+| Embedding | text-embedding-v2 | 中文支持 |
 | ORM | SQLite | 轻量，无需配置，适合单机部署 |

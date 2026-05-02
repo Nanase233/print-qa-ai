@@ -37,6 +37,6 @@ print-qa-ai/
 
 ## AI协同架构
 
-- GPT-4o Vision：图片 → 自然语言缺陷描述
-- OpenAI Embeddings + ChromaDB：语义检索 Top-3 相似案例  
-- GPT-4o (JSON模式)：综合生成结构化诊断报告
+- 通义千问 Qwen-VL：图片 → 自然语言缺陷描述
+- 通义千问 Embeddings + ChromaDB：语义检索 Top-3 相似案例  
+- 通义千问 Qwen（JSON输出）：综合生成结构化诊断报告

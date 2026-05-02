@@ -11,6 +11,24 @@ from langchain.schema import Document
 load_dotenv()
 DEFECTS_DIR = "data/defects"
 CHROMA_PATH = os.getenv("CHROMA_PATH", "./chroma_db")
+DASHSCOPE_BASE_URL = (
+    os.getenv("DASHSCOPE_BASE_URL")
+    or os.getenv("OPENAI_BASE_URL")
+    or os.getenv("OPENAI_API_BASE")
+    or "https://dashscope.aliyuncs.com/compatible-mode/v1"
+)
+DASHSCOPE_API_KEY = os.getenv("DASHSCOPE_API_KEY") or os.getenv("OPENAI_API_KEY")
+EMBEDDING_MODEL = os.getenv("QWEN_EMBEDDING_MODEL", "text-embedding-v2")
+
+
+def get_embeddings() -> OpenAIEmbeddings:
+    return OpenAIEmbeddings(
+        model=EMBEDDING_MODEL,
+        api_key=DASHSCOPE_API_KEY,
+        base_url=DASHSCOPE_BASE_URL,
+        check_embedding_ctx_length=False,
+        model_kwargs={"encoding_format": "float"},
+    )
 
 
 def load_defect_cases() -> list:
@@ -44,7 +62,7 @@ def build_knowledge_base():
     if not docs:
         print("❌ 没有找到缺陷数据，请先在 data/defects/ 下放置 JSON 文件")
         return None
-    embeddings = OpenAIEmbeddings(model="text-embedding-3-small")
+    embeddings = get_embeddings()
     if Path(CHROMA_PATH).exists():
         shutil.rmtree(CHROMA_PATH)
     db = Chroma.from_documents(
@@ -57,7 +75,7 @@ def build_knowledge_base():
 
 
 def get_knowledge_base() -> Chroma:
-    embeddings = OpenAIEmbeddings(model="text-embedding-3-small")
+    embeddings = get_embeddings()
     return Chroma(
         persist_directory=CHROMA_PATH,
         embedding_function=embeddings

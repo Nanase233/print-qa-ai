@@ -1,4 +1,5 @@
 import json
+import os
 import uuid
 from openai import OpenAI
 from src.knowledge.build_kb import get_knowledge_base
@@ -6,7 +7,17 @@ from src.inference.preprocess import preprocess_image
 from src.inference.prompts import VISION_PROMPT, DIAGNOSIS_PROMPT
 from src.knowledge.schema import DiagnoseRequest, DiagnoseReport, ParamSuggestion
 
-client = OpenAI()
+DASHSCOPE_BASE_URL = (
+    os.getenv("DASHSCOPE_BASE_URL")
+    or os.getenv("OPENAI_BASE_URL")
+    or os.getenv("OPENAI_API_BASE")
+    or "https://dashscope.aliyuncs.com/compatible-mode/v1"
+)
+DASHSCOPE_API_KEY = os.getenv("DASHSCOPE_API_KEY") or os.getenv("OPENAI_API_KEY")
+VISION_MODEL = os.getenv("QWEN_VISION_MODEL", "qwen-vl-max")
+CHAT_MODEL = os.getenv("QWEN_CHAT_MODEL", "qwen-max")
+
+client = OpenAI(api_key=DASHSCOPE_API_KEY, base_url=DASHSCOPE_BASE_URL)
 _kb = None
 
 
@@ -27,9 +38,9 @@ def diagnose(request: DiagnoseRequest):
     if error:
         return None, error
 
-    # Step 2: GPT-4o Vision 视觉理解
+    # Step 2: 通义千问（Qwen）视觉理解
     vision_resp = client.chat.completions.create(
-        model="gpt-4o",
+        model=VISION_MODEL,
         messages=[{
             "role": "user",
             "content": [
@@ -61,19 +72,29 @@ def diagnose(request: DiagnoseRequest):
             f"成功率：{case['success_rate']*100:.0f}%\n"
         )
 
-    # Step 4: GPT-4o 生成结构化诊断报告
-    diag_resp = client.chat.completions.create(
-        model="gpt-4o",
-        messages=[{"role": "user", "content": DIAGNOSIS_PROMPT.format(
-            vision_description=vision_desc,
-            retrieved_cases=cases_text,
-            printer_model=request.printer_model,
-            material=request.material
-        )}],
-        max_tokens=800,
-        response_format={"type": "json_object"}
-    )
-    raw = json.loads(diag_resp.choices[0].message.content)
+    # Step 4: 通义千问（Qwen）生成结构化诊断报告
+    messages = [{"role": "user", "content": DIAGNOSIS_PROMPT.format(
+        vision_description=vision_desc,
+        retrieved_cases=cases_text,
+        printer_model=request.printer_model,
+        material=request.material
+    )}]
+    try:
+        diag_resp = client.chat.completions.create(
+            model=CHAT_MODEL,
+            messages=messages,
+            max_tokens=800,
+            response_format={"type": "json_object"}
+        )
+        diag_content = diag_resp.choices[0].message.content
+    except Exception:
+        diag_resp = client.chat.completions.create(
+            model=CHAT_MODEL,
+            messages=messages,
+            max_tokens=800
+        )
+        diag_content = diag_resp.choices[0].message.content
+    raw = json.loads(diag_content)
 
     report = DiagnoseReport(
         diagnosis_id=str(uuid.uuid4()),
