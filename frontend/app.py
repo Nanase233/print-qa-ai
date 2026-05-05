@@ -5,6 +5,19 @@ from PIL import Image
 
 API_BASE = "http://localhost:8000"
 
+def _safe_error_detail(resp: requests.Response) -> str:
+    try:
+        data = resp.json()
+        if isinstance(data, dict):
+            return str(data.get("detail") or data.get("message") or data)
+        return str(data)
+    except Exception:
+        text = (resp.text or "").strip()
+        if not text:
+            return "后端未返回JSON（响应为空）"
+        return text[:500]
+
+
 st.set_page_config(
     page_title="PrintQA — 3D打印智能质检",
     page_icon="🔍",
@@ -31,12 +44,13 @@ with col_input:
     material = st.selectbox("打印材料", ["PLA", "PETG", "ABS", "TPU", "ASA"])
     diagnose_btn = st.button("🔍 开始诊断", type="primary", use_container_width=True)
     if uploaded_file:
-        st.image(Image.open(uploaded_file), caption="上传的图片", use_column_width=True)
+        st.image(Image.open(uploaded_file), caption="上传的图片", use_container_width=True)
 
 with col_report:
     st.subheader("📋 诊断报告")
     if diagnose_btn and uploaded_file:
         with st.spinner("AI正在分析，请稍候（约15秒）..."):
+            uploaded_file.seek(0)
             img_b64 = base64.b64encode(uploaded_file.read()).decode("utf-8")
             try:
                 r = requests.post(f"{API_BASE}/diagnose", json={
@@ -48,7 +62,8 @@ with col_report:
                 st.session_state["report"] = r.json()
                 st.session_state["feedback_sent"] = False
             except requests.exceptions.HTTPError:
-                st.error(f"诊断失败：{r.json().get('detail', '未知错误')}")
+                detail = _safe_error_detail(r)
+                st.error(f"诊断失败（HTTP {r.status_code}）：{detail}")
             except Exception as e:
                 st.error(f"连接失败，请确认后端已启动：{e}")
 
@@ -97,7 +112,7 @@ with col_ref:
             with st.container(border=True):
                 st.caption(f"案例 #{case_id}")
                 try:
-                    st.image(f"data/images/{case_id}.jpg", use_column_width=True)
+                    st.image(f"data/images/{case_id}.jpg", use_container_width=True)
                 except:
                     st.caption("（暂无参考图）")
     else:

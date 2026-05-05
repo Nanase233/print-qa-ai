@@ -33,6 +33,16 @@ def init_db():
 init_db()
 
 
+@app.get("/")
+async def root():
+    return {
+        "service": "PrintQA API",
+        "status": "ok",
+        "health": "/health",
+        "docs": "/docs"
+    }
+
+
 @app.post("/diagnose", response_model=DiagnoseReport)
 async def diagnose_endpoint(request: DiagnoseRequest):
     report, error = diagnose(request)
