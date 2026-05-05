@@ -1,0 +1,194 @@
+[
+  {
+    "id": "defect_001",
+    "name": "翘曲 Warping",
+    "visual_features": "打印件底层四角翘起，与打印床脱离，底面出现明显弧形弯曲，边角离床面距离可达1-5mm，底部轮廓不再平整",
+    "root_causes": [
+      "热床温度不足，PLA建议60-65°C",
+      "冷却风扇在第一层就开启，导致底层冷却过快",
+      "未启用Brim或Raft增加底面附着面积",
+      "打印床表面有油污或灰尘，附着力不足"
+    ],
+    "inspection_steps": [
+      "检查切片软件中热床温度是否低于60°C",
+      "检查第一层冷却风扇是否关闭",
+      "检查是否启用了Brim设置",
+      "用酒精纸擦拭打印床表面后重试"
+    ],
+    "param_suggestions": [
+      {
+        "param": "bed_temp",
+        "from_value": "55°C",
+        "to_value": "65°C",
+        "description": "提高热床温度，减少底层热收缩应力"
+      },
+      {
+        "param": "brim_width",
+        "from_value": "0mm",
+        "to_value": "5mm",
+        "description": "在切片软件中启用Brim，增加底面与床的接触面积"
+      },
+      {
+        "param": "fan_speed_layer1",
+        "from_value": "100%",
+        "to_value": "0%",
+        "description": "关闭第一层冷却风扇，让底层充分与热床结合"
+      }
+    ],
+    "compatible_printers": ["FDM通用", "Bambu Lab X1C", "Creality Ender-3"],
+    "confidence_level": "high",
+    "success_rate": 0.85
+  },
+  {
+    "id": "defect_002",
+    "name": "翘曲 Warping（大面积底板）",
+    "visual_features": "打印件底部大面积与床面分离，不仅边角翘起，底面中部也出现弯曲，整体呈碗状或船底形，底层可见明显裂纹",
+    "root_causes": [
+      "大型平底零件热收缩不均匀，中心与边缘温差大",
+      "热床温度严重不足或热床各区域温度不均",
+      "环境温度过低，室温低于18°C"
+    ],
+    "inspection_steps": [
+      "用温度计或手感检查热床不同区域温度是否均匀",
+      "测量室内环境温度是否低于18°C",
+      "检查打印件底面积，超过100cm²的大件需额外措施"
+    ],
+    "param_suggestions": [
+      {
+        "param": "bed_temp",
+        "from_value": "60°C",
+        "to_value": "70°C",
+        "description": "大件打印进一步提高热床温度"
+      },
+      {
+        "param": "adhesion_type",
+        "from_value": "Brim",
+        "to_value": "Raft",
+        "description": "大型平底件改用Raft，提供更大附着面积和缓冲层"
+      },
+      {
+        "param": "first_layer_speed",
+        "from_value": "50mm/s",
+        "to_value": "20mm/s",
+        "description": "降低第一层速度，让耗材与热床充分接触融合"
+      }
+    ],
+    "compatible_printers": ["FDM通用"],
+    "confidence_level": "high",
+    "success_rate": 0.78
+  },
+  {
+    "id": "defect_003",
+    "name": "翘曲 Warping（ABS/PETG材料）",
+    "visual_features": "打印中途边角逐渐翘起，有时伴随层间分离，ABS材料翘曲尤为严重，侧面可见层与层之间的开裂纹路",
+    "root_causes": [
+      "ABS收缩率远高于PLA，约为PLA的2倍",
+      "开放式机箱散热过快，需要封闭环境",
+      "打印温度不足，层间粘合力弱"
+    ],
+    "inspection_steps": [
+      "确认是否使用封闭式打印机箱",
+      "检查打印温度是否达到ABS建议值（230-250°C）",
+      "检查热床温度是否达到ABS建议值（90-110°C）"
+    ],
+    "param_suggestions": [
+      {
+        "param": "bed_temp",
+        "from_value": "80°C",
+        "to_value": "100°C",
+        "description": "ABS需要更高热床温度，建议100°C"
+      },
+      {
+        "param": "enclosure",
+        "from_value": "开放",
+        "to_value": "封闭",
+        "description": "使用封闭式机箱防止环境气流，保持腔体温度稳定"
+      },
+      {
+        "param": "print_temp",
+        "from_value": "230°C",
+        "to_value": "245°C",
+        "description": "提高打印温度增强层间粘合"
+      }
+    ],
+    "compatible_printers": ["FDM通用", "Bambu Lab X1C（ABS模式）"],
+    "confidence_level": "high",
+    "success_rate": 0.80
+  },
+  {
+    "id": "defect_004",
+    "name": "翘曲 Warping（细长条形件）",
+    "visual_features": "细长条形零件两端翘起，中间仍与床面贴合，形成两端上翘的香蕉形，两端翘起高度不一致",
+    "root_causes": [
+      "细长件两端散热比中部快，收缩不均匀",
+      "Brim宽度不足，两端附着面积太小",
+      "打印方向不合理，长轴方向收缩应力集中"
+    ],
+    "inspection_steps": [
+      "检查零件长宽比，超过5:1的细长件需特殊处理",
+      "检查Brim是否仅在两端有限附着",
+      "考虑旋转模型45°后重新切片"
+    ],
+    "param_suggestions": [
+      {
+        "param": "brim_width",
+        "from_value": "5mm",
+        "to_value": "10mm",
+        "description": "细长件加大Brim宽度到10mm，重点保护两端"
+      },
+      {
+        "param": "model_rotation",
+        "from_value": "0°",
+        "to_value": "45°",
+        "description": "将模型旋转45°摆放，分散长轴方向的收缩应力"
+      },
+      {
+        "param": "bed_temp",
+        "from_value": "60°C",
+        "to_value": "68°C",
+        "description": "细长件适当提高热床温度"
+      }
+    ],
+    "compatible_printers": ["FDM通用"],
+    "confidence_level": "medium",
+    "success_rate": 0.72
+  },
+  {
+    "id": "defect_005",
+    "name": "翘曲 Warping（首层未粘合）",
+    "visual_features": "打印刚开始几分钟内整个第一层就整体剥离，不是边角翘起而是整块脱落，打印件随喷嘴移动被推动",
+    "root_causes": [
+      "热床与喷嘴距离过大，第一层未能充分压入床面",
+      "热床表面严重污染",
+      "第一层打印速度过快，耗材没时间与床面粘合"
+    ],
+    "inspection_steps": [
+      "重新调平热床，确保喷嘴与床面间距约为0.1-0.2mm（一张A4纸厚度）",
+      "用异丙醇清洁热床表面",
+      "检查第一层打印速度是否超过30mm/s"
+    ],
+    "param_suggestions": [
+      {
+        "param": "first_layer_height",
+        "from_value": "0.2mm",
+        "to_value": "0.25mm",
+        "description": "适当增加第一层厚度，确保耗材被充分压入床面"
+      },
+      {
+        "param": "first_layer_speed",
+        "from_value": "40mm/s",
+        "to_value": "15mm/s",
+        "description": "大幅降低第一层速度，给耗材充分时间粘合"
+      },
+      {
+        "param": "bed_leveling",
+        "from_value": "未校准",
+        "to_value": "重新调平",
+        "description": "重新手动或自动调平热床，是解决此问题的根本方法"
+      }
+    ],
+    "compatible_printers": ["FDM通用"],
+    "confidence_level": "high",
+    "success_rate": 0.90
+  }
+]

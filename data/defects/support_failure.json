@@ -1,0 +1,192 @@
+[
+  {
+    "id": "defect_021",
+    "name": "支撑失败 Support Failure",
+    "visual_features": "支撑结构在打印过程中倒塌或与打印件主体脱离，支撑倒塌处的悬空区域出现下垂、拉丝或完全塌陷，打印件对应位置严重变形",
+    "root_causes": [
+      "支撑密度过低，支撑结构强度不足",
+      "支撑与打印件底面的间距过大，连接不稳固",
+      "支撑底面积太小，与热床附着不足"
+    ],
+    "inspection_steps": [
+      "检查切片中支撑密度，建议至少15%",
+      "检查支撑与模型的Z轴间距，建议0.1-0.2mm",
+      "检查支撑底部是否生成了底座（Support Base）"
+    ],
+    "param_suggestions": [
+      {
+        "param": "support_density",
+        "from_value": "10%",
+        "to_value": "20%",
+        "description": "提高支撑密度增强支撑结构稳定性"
+      },
+      {
+        "param": "support_z_distance",
+        "from_value": "0.3mm",
+        "to_value": "0.15mm",
+        "description": "减小支撑与模型间距，增强支撑对悬空面的托举效果"
+      },
+      {
+        "param": "support_base_diameter",
+        "from_value": "关闭",
+        "to_value": "开启",
+        "description": "开启支撑底座（Raft/Brim for Support）增大支撑底面附着"
+      }
+    ],
+    "compatible_printers": ["FDM通用"],
+    "confidence_level": "high",
+    "success_rate": 0.82
+  },
+  {
+    "id": "defect_022",
+    "name": "支撑失败 Support Failure（高悬空支撑）",
+    "visual_features": "高度较高的细柱状支撑在打印中途弯曲倒塌，支撑底部仍在床面，顶部偏离了原位置，导致喷嘴碰撞倒塌支撑并引发层错位",
+    "root_causes": [
+      "支撑高度超过截面宽度5倍以上，长细比过大",
+      "打印速度过快，喷嘴经过时冲击力超过支撑承受力",
+      "支撑结构类型选择不当，线型支撑稳定性差"
+    ],
+    "inspection_steps": [
+      "在切片软件中预览支撑结构，观察是否存在高细比支撑",
+      "检查支撑类型是否为线型（Linear）",
+      "评估是否可以调整模型摆放方向减少高支撑"
+    ],
+    "param_suggestions": [
+      {
+        "param": "support_pattern",
+        "from_value": "Lines",
+        "to_value": "Grid",
+        "description": "将支撑图案改为网格型，大幅提高高支撑稳定性"
+      },
+      {
+        "param": "support_density",
+        "from_value": "15%",
+        "to_value": "25%",
+        "description": "高支撑需要更高密度"
+      },
+      {
+        "param": "print_speed",
+        "from_value": "80mm/s",
+        "to_value": "40mm/s",
+        "description": "降低速度减少喷嘴对支撑的冲击"
+      }
+    ],
+    "compatible_printers": ["FDM通用"],
+    "confidence_level": "high",
+    "success_rate": 0.80
+  },
+  {
+    "id": "defect_023",
+    "name": "支撑失败 Support Failure（支撑难以去除）",
+    "visual_features": "支撑打印成功但与模型粘合过紧，去除支撑时损坏了模型表面，支撑接触面留下明显撕裂痕迹，模型接触支撑的面粗糙不平",
+    "root_causes": [
+      "支撑与模型的Z轴间距过小，熔合在一起",
+      "打印温度过高使支撑与模型界面融合",
+      "支撑界面层数过多"
+    ],
+    "inspection_steps": [
+      "检查支撑Z轴间距是否小于0.1mm",
+      "检查是否使用了可溶性支撑材料（如PVA）",
+      "检查支撑界面层数设置"
+    ],
+    "param_suggestions": [
+      {
+        "param": "support_z_distance",
+        "from_value": "0.1mm",
+        "to_value": "0.2mm",
+        "description": "增大支撑与模型间距，使支撑更易去除"
+      },
+      {
+        "param": "support_interface_layers",
+        "from_value": "4层",
+        "to_value": "2层",
+        "description": "减少支撑界面层数降低粘合强度"
+      },
+      {
+        "param": "support_temp",
+        "from_value": "与主体相同",
+        "to_value": "降低5°C",
+        "description": "支撑部分适当降温减少与模型的融合"
+      }
+    ],
+    "compatible_printers": ["FDM通用"],
+    "confidence_level": "high",
+    "success_rate": 0.88
+  },
+  {
+    "id": "defect_024",
+    "name": "支撑失败 Support Failure（悬空面下垂）",
+    "visual_features": "支撑结构完整但悬空面仍然下垂，悬空区域底面粗糙，有明显的下垂弧线，悬空距离越大下垂越严重，45°以上悬角的区域质量差",
+    "root_causes": [
+      "支撑顶面与模型底面间距过大，第一层悬空打印下垂",
+      "冷却不足，悬空层耗材未在凝固前定型",
+      "悬空角度超过打印机实际能力（通常为45-50°）"
+    ],
+    "inspection_steps": [
+      "检查悬空角度，超过50°的部分必须有支撑",
+      "检查支撑顶部与模型的间距设置",
+      "检查悬空层冷却风扇是否开启到100%"
+    ],
+    "param_suggestions": [
+      {
+        "param": "support_top_distance",
+        "from_value": "0.2mm",
+        "to_value": "0.1mm",
+        "description": "减小支撑顶部间距，让支撑更贴近悬空面"
+      },
+      {
+        "param": "overhang_fan_speed",
+        "from_value": "50%",
+        "to_value": "100%",
+        "description": "悬空区域冷却风扇开至最大，让耗材快速定型"
+      },
+      {
+        "param": "overhang_speed",
+        "from_value": "80mm/s",
+        "to_value": "30mm/s",
+        "description": "悬空部分专用速度降低，给冷却更多时间"
+      }
+    ],
+    "compatible_printers": ["FDM通用"],
+    "confidence_level": "high",
+    "success_rate": 0.83
+  },
+  {
+    "id": "defect_025",
+    "name": "支撑失败 Support Failure（支撑未生成）",
+    "visual_features": "模型明显有悬空结构但切片后没有生成支撑，直接打印导致悬空层完全塌陷，悬空区域一团乱丝，严重时整个上半部分结构崩塌",
+    "root_causes": [
+      "切片软件支撑功能未开启",
+      "支撑角度阈值设置过高，实际悬角未触发支撑生成",
+      "手动删除了切片后自动生成的支撑"
+    ],
+    "inspection_steps": [
+      "在切片软件中检查支撑是否已开启",
+      "检查支撑角度阈值，建议设置为45-50°",
+      "在切片预览中确认所有悬空部分都有支撑覆盖"
+    ],
+    "param_suggestions": [
+      {
+        "param": "support_enable",
+        "from_value": "关闭",
+        "to_value": "开启",
+        "description": "在切片软件中开启支撑生成"
+      },
+      {
+        "param": "support_angle_threshold",
+        "from_value": "60°",
+        "to_value": "45°",
+        "description": "将支撑角度阈值降低到45°，覆盖更多悬空区域"
+      },
+      {
+        "param": "support_type",
+        "from_value": "仅接触床面",
+        "to_value": "全部",
+        "description": "将支撑类型改为全部，包括模型悬空在模型上方的部分"
+      }
+    ],
+    "compatible_printers": ["FDM通用"],
+    "confidence_level": "high",
+    "success_rate": 0.98
+  }
+]

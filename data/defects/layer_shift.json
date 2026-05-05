@@ -1,0 +1,173 @@
+[
+  {
+    "id": "defect_011",
+    "name": "层错位 Layer Shift",
+    "visual_features": "打印件某层及以上部分相对于下方整体发生水平位移，错位处形成明显台阶状断裂，整个上半部分偏移方向一致，偏移量从几毫米到几厘米不等",
+    "root_causes": [
+      "X轴或Y轴皮带松动，步进电机丢步",
+      "打印速度或加速度过高，超过电机承受极限",
+      "打印件翘曲后碰撞喷嘴，导致模型被推动"
+    ],
+    "inspection_steps": [
+      "用手拨动X轴和Y轴皮带，检查张紧度（轻弹应有清脆的绷紧声）",
+      "检查切片中打印速度是否超过150mm/s",
+      "检查底层是否有翘曲问题先解决翘曲"
+    ],
+    "param_suggestions": [
+      {
+        "param": "print_speed",
+        "from_value": "150mm/s",
+        "to_value": "80mm/s",
+        "description": "降低打印速度，减少步进电机丢步风险"
+      },
+      {
+        "param": "acceleration",
+        "from_value": "5000mm/s²",
+        "to_value": "2000mm/s²",
+        "description": "降低加速度，减少运动时对皮带的冲击"
+      },
+      {
+        "param": "belt_tension",
+        "from_value": "松弛",
+        "to_value": "适当张紧",
+        "description": "调整皮带张紧度，参考打印机说明书标准"
+      }
+    ],
+    "compatible_printers": ["FDM通用"],
+    "confidence_level": "high",
+    "success_rate": 0.85
+  },
+  {
+    "id": "defect_012",
+    "name": "层错位 Layer Shift（单轴方向）",
+    "visual_features": "层错位只发生在X轴或Y轴单一方向，上半部分整体向左/右或前/后偏移，偏移方向固定，另一轴方向完全正常，错位处上下层纹理清晰",
+    "root_causes": [
+      "单一轴的皮带松动或损坏",
+      "单一轴的步进电机驱动电流不足",
+      "单一轴的导轨有异物或润滑不足"
+    ],
+    "inspection_steps": [
+      "判断偏移方向，X轴问题导致左右偏移，Y轴问题导致前后偏移",
+      "重点检查偏移轴的皮带和电机",
+      "手动推动对应轴的打印头，感受是否有异常阻力"
+    ],
+    "param_suggestions": [
+      {
+        "param": "motor_current_x",
+        "from_value": "800mA",
+        "to_value": "900mA",
+        "description": "适当提高对应轴电机电流（在固件或主板设置中调整）"
+      },
+      {
+        "param": "jerk_x",
+        "from_value": "10mm/s",
+        "to_value": "6mm/s",
+        "description": "降低对应轴的Jerk值减少启动冲击"
+      }
+    ],
+    "compatible_printers": ["FDM通用", "Creality Ender-3"],
+    "confidence_level": "high",
+    "success_rate": 0.82
+  },
+  {
+    "id": "defect_013",
+    "name": "层错位 Layer Shift（随机位置）",
+    "visual_features": "错位不在固定高度，每次打印错位出现的层数不同，错位量也不固定，有时多次轻微错位叠加，模型上半部呈阶梯状向同一方向累积偏移",
+    "root_causes": [
+      "电机过热导致保护性降功，随机丢步",
+      "打印机主板电机驱动芯片散热不良",
+      "电源供电不稳定，电压波动导致电机失步"
+    ],
+    "inspection_steps": [
+      "打印30分钟后用手背靠近（不接触）步进电机，感受是否过烫",
+      "检查主板驱动芯片上是否有散热片",
+      "检查电源线路是否有松动"
+    ],
+    "param_suggestions": [
+      {
+        "param": "print_speed",
+        "from_value": "120mm/s",
+        "to_value": "60mm/s",
+        "description": "降低速度减轻电机热负荷"
+      },
+      {
+        "param": "motor_current",
+        "from_value": "900mA",
+        "to_value": "800mA",
+        "description": "适当降低电机电流减少发热"
+      }
+    ],
+    "compatible_printers": ["FDM通用", "Creality Ender-3"],
+    "confidence_level": "medium",
+    "success_rate": 0.70
+  },
+  {
+    "id": "defect_014",
+    "name": "层错位 Layer Shift（高速打印）",
+    "visual_features": "错位发生在高速打印机型上，错位量通常较大（5mm以上），发生突然，错位后上方结构尺寸比例完全正常只是位置偏移，常伴随打印机发出异常声响",
+    "root_causes": [
+      "打印速度超过机器物理极限",
+      "CoreXY结构在高速换向时惯性过大",
+      "加速度设置过激进，启动时扭矩不足"
+    ],
+    "inspection_steps": [
+      "记录发生错位时的打印速度",
+      "检查是否使用了超速模式（如Bambu的Ludicrous Speed）",
+      "逐步降低打印速度直到稳定"
+    ],
+    "param_suggestions": [
+      {
+        "param": "print_speed",
+        "from_value": "300mm/s",
+        "to_value": "150mm/s",
+        "description": "高速机型建议将速度控制在额定最高值的60%以内"
+      },
+      {
+        "param": "acceleration",
+        "from_value": "10000mm/s²",
+        "to_value": "5000mm/s²",
+        "description": "降低加速度是解决高速错位最有效的方法"
+      }
+    ],
+    "compatible_printers": ["Bambu Lab X1C", "Bambu Lab P1S", "CoreXY结构机型"],
+    "confidence_level": "high",
+    "success_rate": 0.88
+  },
+  {
+    "id": "defect_015",
+    "name": "层错位 Layer Shift（碰撞引发）",
+    "visual_features": "错位发生前底层已有明显翘曲，错位位置不固定但通常在翘曲最严重的几层之后，错位方向与翘曲边角的位置相关，错位量通常较小（1-3mm）",
+    "root_causes": [
+      "底层翘曲后边角突出，喷嘴在打印高层时碰撞翘曲部分",
+      "Z轴探针未检测到底层变形，继续在错误高度打印"
+    ],
+    "inspection_steps": [
+      "检查底层是否存在翘曲，先解决翘曲问题",
+      "检查切片中是否开启了Z轴补偿功能",
+      "观察打印过程中喷嘴是否有碰撞声"
+    ],
+    "param_suggestions": [
+      {
+        "param": "bed_temp",
+        "from_value": "55°C",
+        "to_value": "65°C",
+        "description": "先解决翘曲根源：提高热床温度"
+      },
+      {
+        "param": "brim_width",
+        "from_value": "0mm",
+        "to_value": "8mm",
+        "description": "加大Brim防止翘曲后引发的连锁错位"
+      },
+      {
+        "param": "z_hop",
+        "from_value": "关闭",
+        "to_value": "0.2mm",
+        "description": "开启Z跳功能，空走时喷嘴抬起避免碰撞"
+      }
+    ],
+    "compatible_printers": ["FDM通用"],
+    "confidence_level": "high",
+    "success_rate": 0.80
+  }
+]

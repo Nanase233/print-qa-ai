@@ -1,0 +1,180 @@
+[
+  {
+    "id": "defect_016",
+    "name": "欠挤出 Under-extrusion",
+    "visual_features": "打印件表面出现不规则缺料区域，层与层之间有明显间隙，表面有凹坑和小孔，用手触摸感觉粗糙，透光观察可见内部填充不完整",
+    "root_causes": [
+      "打印温度偏低，耗材未充分熔化导致流动不畅",
+      "打印速度过快，挤出机来不及供料",
+      "挤出倍率设置偏低"
+    ],
+    "inspection_steps": [
+      "检查打印温度是否在耗材推荐范围内",
+      "检查切片软件中挤出倍率（Flow Rate）是否低于100%",
+      "检查打印速度是否过快"
+    ],
+    "param_suggestions": [
+      {
+        "param": "print_temp",
+        "from_value": "200°C",
+        "to_value": "210°C",
+        "description": "提高打印温度让耗材充分熔化"
+      },
+      {
+        "param": "flow_rate",
+        "from_value": "95%",
+        "to_value": "100%",
+        "description": "将挤出倍率恢复到100%或适当增加"
+      },
+      {
+        "param": "print_speed",
+        "from_value": "80mm/s",
+        "to_value": "50mm/s",
+        "description": "降低打印速度让挤出机有足够时间供料"
+      }
+    ],
+    "compatible_printers": ["FDM通用"],
+    "confidence_level": "high",
+    "success_rate": 0.85
+  },
+  {
+    "id": "defect_017",
+    "name": "欠挤出 Under-extrusion（喷嘴堵塞）",
+    "visual_features": "欠挤出突然发生，之前打印正常，突然某层开始严重缺料，甚至完全没有耗材挤出，喷嘴处可见碳化或变色的耗材残留，有时伴随异味",
+    "root_causes": [
+      "喷嘴局部堵塞，碳化耗材积累在喷嘴内壁",
+      "更换耗材时残留不兼容材料",
+      "打印温度长时间偏高导致耗材碳化"
+    ],
+    "inspection_steps": [
+      "加热喷嘴到210°C，手动推送耗材，观察是否能正常挤出",
+      "检查喷嘴末端是否有黑色碳化物",
+      "尝试冷拔法：加热到软化温度后快速冷却拔出耗材"
+    ],
+    "param_suggestions": [
+      {
+        "param": "nozzle_cleaning",
+        "from_value": "未处理",
+        "to_value": "冷拔清洁",
+        "description": "加热到185°C后手动拔出耗材，重复3-5次清除堵塞物"
+      },
+      {
+        "param": "print_temp",
+        "from_value": "230°C",
+        "to_value": "215°C",
+        "description": "清洁后降低打印温度防止再次碳化"
+      }
+    ],
+    "compatible_printers": ["FDM通用"],
+    "confidence_level": "high",
+    "success_rate": 0.78
+  },
+  {
+    "id": "defect_018",
+    "name": "欠挤出 Under-extrusion（齿轮打滑）",
+    "visual_features": "挤出机齿轮处耗材表面有被磨削的粉末，耗材表面有规律的啃咬痕迹，打印时能听到咔哒咔哒的异响，打印件表面缺料但有规律性",
+    "root_causes": [
+      "挤出机弹簧压力不足，齿轮无法抓住耗材",
+      "耗材直径超差，局部偏粗导致阻力增大",
+      "打印温度过低，熔融阻力超过齿轮夹持力"
+    ],
+    "inspection_steps": [
+      "检查挤出机弹簧或张紧臂是否损坏",
+      "用游标卡尺测量耗材直径，标准值1.75±0.05mm",
+      "手动挤出时听是否有打滑声"
+    ],
+    "param_suggestions": [
+      {
+        "param": "print_temp",
+        "from_value": "200°C",
+        "to_value": "215°C",
+        "description": "提高温度降低熔融阻力，减少齿轮打滑"
+      },
+      {
+        "param": "print_speed",
+        "from_value": "70mm/s",
+        "to_value": "40mm/s",
+        "description": "降低速度减少挤出压力需求"
+      },
+      {
+        "param": "extruder_tension",
+        "from_value": "偏松",
+        "to_value": "适当调紧",
+        "description": "调整挤出机弹簧张力（参考机型说明书）"
+      }
+    ],
+    "compatible_printers": ["FDM通用", "Creality Ender-3"],
+    "confidence_level": "high",
+    "success_rate": 0.82
+  },
+  {
+    "id": "defect_019",
+    "name": "欠挤出 Under-extrusion（顶层缺料）",
+    "visual_features": "只有打印件顶层表面出现缺料，底层和侧壁正常，顶面有针孔状小孔或条纹状缺料，顶面不平整，严重时顶层透光可见内部填充结构",
+    "root_causes": [
+      "顶层层数设置不足，填充纹路透过顶层显现",
+      "顶层打印速度过快导致局部欠挤",
+      "填充密度过低，顶层无法得到足够支撑"
+    ],
+    "inspection_steps": [
+      "检查切片中顶层层数，建议至少4层",
+      "检查填充密度是否低于15%",
+      "检查顶层打印速度是否与外壁速度一致"
+    ],
+    "param_suggestions": [
+      {
+        "param": "top_layers",
+        "from_value": "3层",
+        "to_value": "5层",
+        "description": "增加顶层数量至5层确保表面封闭"
+      },
+      {
+        "param": "infill_density",
+        "from_value": "10%",
+        "to_value": "20%",
+        "description": "提高填充密度为顶层提供更好的支撑基础"
+      },
+      {
+        "param": "top_surface_speed",
+        "from_value": "80mm/s",
+        "to_value": "40mm/s",
+        "description": "降低顶层打印速度确保充分填充"
+      }
+    ],
+    "compatible_printers": ["FDM通用"],
+    "confidence_level": "high",
+    "success_rate": 0.92
+  },
+  {
+    "id": "defect_020",
+    "name": "欠挤出 Under-extrusion（耗材受潮）",
+    "visual_features": "打印时喷嘴处有嗤嗤声和小气泡，打印件表面有不规则的气泡坑，耗材拉出后表面不光滑有气泡痕迹，缺料位置随机分布没有规律",
+    "root_causes": [
+      "耗材吸收了空气中的水分，加热时水分汽化产生气泡",
+      "耗材存放不当，长期暴露在潮湿环境",
+      "开封时间过长，北方冬季也需注意保存"
+    ],
+    "inspection_steps": [
+      "打印时侧耳听喷嘴处是否有嗤嗤气泡声",
+      "将耗材放入烤箱或干燥箱烘干：PLA 45°C 4-6小时，PETG 65°C 6小时",
+      "烘干后立刻打印对比效果"
+    ],
+    "param_suggestions": [
+      {
+        "param": "filament_drying",
+        "from_value": "未干燥",
+        "to_value": "45°C烘干6小时",
+        "description": "PLA耗材在45°C烘干6小时后打印，彻底解决受潮问题"
+      },
+      {
+        "param": "print_temp",
+        "from_value": "210°C",
+        "to_value": "215°C",
+        "description": "轻微受潮时适当提高温度帮助水分逸出"
+      }
+    ],
+    "compatible_printers": ["FDM通用"],
+    "confidence_level": "high",
+    "success_rate": 0.95
+  }
+]

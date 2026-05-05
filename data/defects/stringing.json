@@ -1,0 +1,178 @@
+[
+  {
+    "id": "defect_006",
+    "name": "拉丝 Stringing",
+    "visual_features": "打印件两个独立结构之间的空隙处出现细丝状耗材残留，细丝如蜘蛛网横跨空白区域，丝径约0.1-0.5mm，数量多时形成网状",
+    "root_causes": [
+      "回抽距离不足，喷嘴移动时耗材未被充分拉回",
+      "打印温度过高，耗材流动性过强导致渗漏",
+      "空走速度过慢，喷嘴在空中移动时间过长"
+    ],
+    "inspection_steps": [
+      "检查切片软件中回抽距离，Bowden机型建议4-7mm，直驱建议0.5-2mm",
+      "检查打印温度是否超过建议范围",
+      "确认回抽功能已开启"
+    ],
+    "param_suggestions": [
+      {
+        "param": "retraction_distance",
+        "from_value": "3mm",
+        "to_value": "6mm",
+        "description": "增加回抽距离减少空走时的耗材渗漏"
+      },
+      {
+        "param": "print_temp",
+        "from_value": "215°C",
+        "to_value": "205°C",
+        "description": "降低打印温度减少耗材流动性"
+      },
+      {
+        "param": "travel_speed",
+        "from_value": "150mm/s",
+        "to_value": "200mm/s",
+        "description": "提高空走速度减少喷嘴在空中停留时间"
+      }
+    ],
+    "compatible_printers": ["FDM通用", "Bambu Lab X1C", "Prusa i3 MK4"],
+    "confidence_level": "high",
+    "success_rate": 0.88
+  },
+  {
+    "id": "defect_007",
+    "name": "拉丝 Stringing（严重网状）",
+    "visual_features": "打印件表面被大量细丝覆盖，不只是两结构之间，整个模型侧面都有丝状残留，用手触摸有明显毛刺感，细丝密度高形成半透明网状",
+    "root_causes": [
+      "温度过高导致耗材在喷嘴内持续渗漏",
+      "回抽速度过慢，耗材来不及被拉回",
+      "耗材受潮，流动性异常增加"
+    ],
+    "inspection_steps": [
+      "检查耗材是否受潮（受潮耗材打印时会有嗤嗤声和气泡）",
+      "尝试降低打印温度5-10°C",
+      "检查回抽速度，建议25-45mm/s"
+    ],
+    "param_suggestions": [
+      {
+        "param": "print_temp",
+        "from_value": "220°C",
+        "to_value": "205°C",
+        "description": "大幅降低温度抑制耗材渗漏"
+      },
+      {
+        "param": "retraction_speed",
+        "from_value": "20mm/s",
+        "to_value": "40mm/s",
+        "description": "提高回抽速度确保耗材被迅速拉回"
+      },
+      {
+        "param": "retraction_distance",
+        "from_value": "4mm",
+        "to_value": "7mm",
+        "description": "同时加大回抽距离"
+      }
+    ],
+    "compatible_printers": ["FDM通用"],
+    "confidence_level": "high",
+    "success_rate": 0.82
+  },
+  {
+    "id": "defect_008",
+    "name": "拉丝 Stringing（直驱机型）",
+    "visual_features": "直驱挤出机机型上出现的拉丝，丝较短较粗，多集中在打印件顶部或孔洞周围，与Bowden机型的细长丝有明显区别",
+    "root_causes": [
+      "直驱机型回抽距离设置参照了Bowden机型标准，数值过大",
+      "回抽过度导致喷嘴内形成气泡，反而造成不规则渗漏"
+    ],
+    "inspection_steps": [
+      "确认当前打印机是直驱还是Bowden挤出方式",
+      "检查回抽距离是否大于2mm（直驱建议0.5-1.5mm）"
+    ],
+    "param_suggestions": [
+      {
+        "param": "retraction_distance",
+        "from_value": "5mm",
+        "to_value": "1mm",
+        "description": "直驱机型回抽距离应远小于Bowden，改为0.5-1.5mm"
+      },
+      {
+        "param": "retraction_speed",
+        "from_value": "25mm/s",
+        "to_value": "35mm/s",
+        "description": "直驱机型可适当提高回抽速度"
+      }
+    ],
+    "compatible_printers": ["Bambu Lab X1C", "Bambu Lab P1S", "Prusa i3 MK4"],
+    "confidence_level": "high",
+    "success_rate": 0.90
+  },
+  {
+    "id": "defect_009",
+    "name": "拉丝 Stringing（PETG材料）",
+    "visual_features": "PETG材料打印时产生的拉丝比PLA更长更韧，不易扯断，丝呈半透明状，在光线下清晰可见，多出现在打印件高处的空走路径上",
+    "root_causes": [
+      "PETG本身粘度高、拉丝性强，比PLA更难控制",
+      "回抽参数沿用PLA设置未针对PETG调整",
+      "温度偏高，PETG在200°C以上流动性显著增加"
+    ],
+    "inspection_steps": [
+      "确认使用的是PETG耗材",
+      "检查打印温度是否超过240°C",
+      "检查是否启用了避免穿越模型的空走设置"
+    ],
+    "param_suggestions": [
+      {
+        "param": "print_temp",
+        "from_value": "240°C",
+        "to_value": "230°C",
+        "description": "PETG温度控制在225-235°C区间以减少拉丝"
+      },
+      {
+        "param": "avoid_crossing_perimeters",
+        "from_value": "关闭",
+        "to_value": "开启",
+        "description": "开启避免穿越轮廓选项，减少空走次数"
+      },
+      {
+        "param": "retraction_distance",
+        "from_value": "4mm",
+        "to_value": "6.5mm",
+        "description": "PETG需要略大于PLA的回抽距离"
+      }
+    ],
+    "compatible_printers": ["FDM通用"],
+    "confidence_level": "high",
+    "success_rate": 0.80
+  },
+  {
+    "id": "defect_010",
+    "name": "拉丝 Stringing（温度塔测试后仍存在）",
+    "visual_features": "经过温度调整后拉丝减少但未消除，残留少量细短丝，主要出现在复杂模型的内腔和孔洞边缘，每次空走路径上都有轻微残留",
+    "root_causes": [
+      "回抽后喷嘴内仍有微量残余压力",
+      "切片软件空走路径规划不合理，未启用擦拭功能",
+      "耗材质量问题，流动性控制差"
+    ],
+    "inspection_steps": [
+      "在切片软件中开启Wipe功能（擦拭）",
+      "开启Combing模式让空走尽量走在模型内部",
+      "尝试更换同类型不同品牌耗材对比"
+    ],
+    "param_suggestions": [
+      {
+        "param": "wipe_before_retract",
+        "from_value": "关闭",
+        "to_value": "开启",
+        "description": "回抽前先擦拭喷嘴，消除残余压力"
+      },
+      {
+        "param": "combing_mode",
+        "from_value": "关闭",
+        "to_value": "All",
+        "description": "开启Combing让空走路径在模型内部进行，外表面不产生拉丝"
+      }
+    ],
+    "compatible_printers": ["FDM通用"],
+    "confidence_level": "medium",
+    "success_rate": 0.75
+  }
+]

@@ -17,7 +17,10 @@ DASHSCOPE_API_KEY = os.getenv("DASHSCOPE_API_KEY") or os.getenv("OPENAI_API_KEY"
 VISION_MODEL = os.getenv("QWEN_VISION_MODEL", "qwen-vl-max")
 CHAT_MODEL = os.getenv("QWEN_CHAT_MODEL", "qwen-max")
 
-client = OpenAI(api_key=DASHSCOPE_API_KEY, base_url=DASHSCOPE_BASE_URL)
+client = OpenAI(
+    api_key=os.getenv("DASHSCOPE_API_KEY"),
+    base_url="https://dashscope.aliyuncs.com/compatible-mode/v1"
+)
 _kb = None
 
 
@@ -40,7 +43,7 @@ def diagnose(request: DiagnoseRequest):
 
     # Step 2: 通义千问（Qwen）视觉理解
     vision_resp = client.chat.completions.create(
-        model=VISION_MODEL,
+        model="qwen-vl-max",
         messages=[{
             "role": "user",
             "content": [

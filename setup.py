@@ -701,6 +701,10 @@ graph TD
 # ── 写入所有文件 ──────────────────────────────────────────
 def main():
     base_dir = os.path.abspath(os.path.dirname(__file__))
+    os.makedirs(os.path.join(base_dir, "data", "defects"), exist_ok=True)
+    os.makedirs(os.path.join(base_dir, "data", "images"), exist_ok=True)
+    print("  OK data/defects/")
+    print("  OK data/images/")
     for path, content in files.items():
         abs_path = os.path.join(base_dir, *path.split("/"))
         os.makedirs(os.path.dirname(abs_path), exist_ok=True)
