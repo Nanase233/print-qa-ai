@@ -1,10 +1,11 @@
 import pytest
 import base64
 import io
+import os
 import httpx
 from PIL import Image
 
-API_BASE = "http://localhost:8000"
+API_BASE = os.getenv("API_BASE", "http://127.0.0.1:8000")
 
 
 def make_image_b64(w=500, h=500) -> str:
@@ -15,15 +16,16 @@ def make_image_b64(w=500, h=500) -> str:
 
 
 def post_diagnose(img_b64, printer="Bambu Lab X1C", material="PLA"):
-    return httpx.post(
-        f"{API_BASE}/diagnose",
-        json={"image_base64": img_b64, "printer_model": printer, "material": material},
-        timeout=90
-    )
+    with httpx.Client(timeout=90, trust_env=False) as client:
+        return client.post(
+            f"{API_BASE}/diagnose",
+            json={"image_base64": img_b64, "printer_model": printer, "material": material},
+        )
 
 
 def test_health():
-    r = httpx.get(f"{API_BASE}/health")
+    with httpx.Client(timeout=10, trust_env=False) as client:
+        r = client.get(f"{API_BASE}/health")
     assert r.status_code == 200
     assert r.json()["status"] == "ok"
 
@@ -49,17 +51,20 @@ def test_low_quality_rejected():
 
 def test_feedback_recorded():
     diag_id = post_diagnose(make_image_b64()).json()["diagnosis_id"]
-    r = httpx.post(f"{API_BASE}/feedback", json={"diagnosis_id": diag_id, "result": "solved"})
+    with httpx.Client(timeout=20, trust_env=False) as client:
+        r = client.post(f"{API_BASE}/feedback", json={"diagnosis_id": diag_id, "result": "solved"})
     assert r.status_code == 200
 
 
 def test_invalid_feedback():
-    r = httpx.post(f"{API_BASE}/feedback", json={"diagnosis_id": "x", "result": "bad_value"})
+    with httpx.Client(timeout=20, trust_env=False) as client:
+        r = client.post(f"{API_BASE}/feedback", json={"diagnosis_id": "x", "result": "bad_value"})
     assert r.status_code == 400
 
 
 def test_stats():
-    r = httpx.get(f"{API_BASE}/stats")
+    with httpx.Client(timeout=10, trust_env=False) as client:
+        r = client.get(f"{API_BASE}/stats")
     assert r.status_code == 200
     for k in ["total_diagnoses","total_feedbacks","solve_rate"]:
         assert k in r.json()
